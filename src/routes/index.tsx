@@ -5,6 +5,7 @@ import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ContactForm } from "@/components/ContactForm";
 import { CapabilityMap } from "@/components/CapabilityMap";
+import { WhatWeDoShowcase } from "@/components/WhatWeDoShowcase";
 import { fetchLetters } from "@/lib/api";
 import { SITE_CONFIG } from "@/lib/site-config";
 
@@ -191,64 +192,6 @@ const pills = [{ label: "SaaS", style: "left-[7%] top-[15%]", delay: "0s" }];
 const rightPills = [
   { label: "Cybersecurity", style: "right-[5%] top-[56%]", delay: "0.4s" },
   { label: "Cloud & AI", style: "right-[3%] top-[73%]", delay: "1.2s" },
-];
-
-const corePillars = [
-  {
-    index: "01",
-    tag: "SaaS & Software Development",
-    title: "Practical software built for everyday work.",
-    description:
-      "We build our own SaaS products, like Builders Base, and develop custom web applications and APIs that replace slow manual tasks with clean, dependable tools.",
-    highlights: ["SaaS Platforms", "Web & API Development", "System Modernization"],
-  },
-  {
-    index: "02",
-    tag: "Cybersecurity",
-    title: "Keeping your applications and data safe.",
-    description:
-      "We test software for vulnerabilities, review code and cloud setups, tighten access controls, and help teams fix security gaps before they become real problems.",
-    highlights: ["Security Audits", "Penetration Testing", "Cloud & Access Security"],
-  },
-  {
-    index: "03",
-    tag: "Data & AI",
-    title: "Clear data and useful automation.",
-    description:
-      "We bring scattered company data into clean pipelines, straightforward reporting, and private AI tools that help your team get work done faster.",
-    highlights: ["AI Workflows", "Data Pipelines", "Reporting & Analytics"],
-  },
-  {
-    index: "04",
-    tag: "Cloud & DevOps",
-    title: "Reliable cloud infrastructure.",
-    description:
-      "We set up and look after cloud environments, containers, and deployment pipelines so your systems stay fast, stable, and easy to maintain.",
-    highlights: ["Cloud Setup & Migration", "Containers & Kubernetes", "CI/CD Pipelines"],
-  },
-];
-
-const processSteps = [
-  {
-    step: "Phase 01",
-    title: "Understand the problem",
-    description: "Review your current tools, workflows, and security gaps.",
-  },
-  {
-    step: "Phase 02",
-    title: "Plan the architecture",
-    description: "Design a clear system structure with strong security from day one.",
-  },
-  {
-    step: "Phase 03",
-    title: "Build and test",
-    description: "Develop the software, test thoroughly, and verify every integration.",
-  },
-  {
-    step: "Phase 04",
-    title: "Launch and support",
-    description: "Deploy smoothly and keep the system monitored, updated, and secure.",
-  },
 ];
 
 const faqCategories = [
@@ -451,72 +394,7 @@ function Index() {
         </section>
 
         {/* ---------------- Overview ---------------- */}
-        <section id="overview" className="scroll-mt-28 border-y border-border bg-background">
-          <div className="mx-auto grid max-w-6xl gap-8 px-5 py-14 sm:px-6 sm:py-20 md:grid-cols-[1.1fr_1fr] md:items-start">
-            <div>
-              <span className="eyebrow">What we do</span>
-              <h2 className="mt-4 section-heading">Software built and secured properly.</h2>
-            </div>
-            <div className="space-y-5 text-base leading-relaxed text-muted-foreground">
-              <p>
-                As companies grow, their tools often get tangled: disconnected software, manual
-                workarounds, and overlooked security gaps. That is where we step in. We build clean
-                software and secure the infrastructure behind it.
-              </p>
-              <p>
-                Alongside client systems, we develop and run our own SaaS products, including{" "}
-                <span className="font-semibold text-foreground">Builders Base</span>.
-              </p>
-            </div>
-          </div>
-
-          {/* Dual Pillars: SaaS + Security */}
-          <div className="mx-auto grid max-w-6xl grid-cols-1 gap-px border-t border-border bg-border md:grid-cols-2">
-            {corePillars.map((pillar) => (
-              <div
-                key={pillar.index}
-                className="bg-background p-6 transition-colors hover:bg-secondary/30 sm:p-10"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="text-xs font-semibold text-primary">{pillar.index}</span>
-                  <span className="h-1 w-1 rounded-full bg-border" />
-                  <span className="text-xs font-semibold text-primary">{pillar.tag}</span>
-                </div>
-                <h3 className="mt-3 font-display text-lg font-bold text-foreground sm:text-xl">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
-                  {pillar.description}
-                </p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {pillar.highlights.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex rounded-full border border-border bg-secondary/50 px-3 py-1 text-xs font-medium text-foreground"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="mx-auto grid max-w-6xl grid-cols-2 gap-px border-t border-border bg-border md:grid-cols-4">
-            {processSteps.map((m) => (
-              <div
-                key={m.step}
-                className="bg-background p-4 text-left transition-colors hover:bg-secondary/40 sm:p-6"
-              >
-                <span className="text-xs font-semibold text-primary">{m.step}</span>
-                <div className="mt-2 text-base font-bold text-foreground sm:text-lg">{m.title}</div>
-                <div className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  {m.description}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+        <WhatWeDoShowcase />
 
         {/* ---------------- Capability Map (Radar & Orbit) ---------------- */}
         <CapabilityMap />
