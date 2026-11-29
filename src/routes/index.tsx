@@ -231,24 +231,25 @@ const faqCategories = [
       },
     ],
   },
-  {
-    id: "security-engineering",
-    label: "Security & Engineering",
-    items: [
-      {
-        q: "What kind of security work do you do?",
-        a: "We review application code and cloud environments, run penetration tests, fix authentication and access control issues, and help teams set up secure deployment practices.",
-      },
-      {
-        q: "Can you review or secure an existing application?",
-        a: "Yes. We regularly audit existing web apps and cloud setups to find security risks, improve performance, and tighten infrastructure without interrupting your users.",
-      },
-      {
-        q: "Do you work with internal engineering teams?",
-        a: "Yes. We work alongside your developers and operations leads to ship new features, clean up technical bottlenecks, and improve security practices.",
-      },
-    ],
-  },
+  // Hidden for now while we refine the Security & Engineering FAQ copy
+  // {
+  //   id: "security-engineering",
+  //   label: "Security & Engineering",
+  //   items: [
+  //     {
+  //       q: "What kind of security work do you do?",
+  //       a: "We review application code and cloud environments, run penetration tests, fix authentication and access control issues, and help teams set up secure deployment practices.",
+  //     },
+  //     {
+  //       q: "Can you review or secure an existing application?",
+  //       a: "Yes. We regularly audit existing web apps and cloud setups to find security risks, improve performance, and tighten infrastructure without interrupting your users.",
+  //     },
+  //     {
+  //       q: "Do you work with internal engineering teams?",
+  //       a: "Yes. We work alongside your developers and operations leads to ship new features, clean up technical bottlenecks, and improve security practices.",
+  //     },
+  //   ],
+  // },
 ];
 
 function FaqAccordion({ items }: { items: { q: string; a: string }[] }) {
@@ -409,12 +410,17 @@ function Index() {
             </div>
 
             {/* Tab switcher with sliding pill indicator */}
-            <div className="relative mb-8 grid grid-cols-3 rounded-2xl border border-border bg-background p-1 shadow-xs sm:rounded-full">
+            <div
+              className="relative mb-8 grid rounded-2xl border border-border bg-background p-1 shadow-xs sm:rounded-full"
+              style={{
+                gridTemplateColumns: `repeat(${faqCategories.length}, minmax(0, 1fr))`,
+              }}
+            >
               {/* Fluid sliding pill */}
               <div
                 className="absolute top-1 bottom-1 left-1 rounded-full bg-primary shadow-lift transition-transform duration-300 ease-out"
                 style={{
-                  width: "calc((100% - 8px) / 3)",
+                  width: `calc((100% - 8px) / ${faqCategories.length})`,
                   transform: `translateX(calc(${activeTab} * 100%))`,
                 }}
               />
