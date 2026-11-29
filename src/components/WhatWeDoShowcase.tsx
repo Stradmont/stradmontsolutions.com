@@ -535,7 +535,13 @@ export function WhatWeDoShowcase() {
 
                 {/* Expanded Editorial Panel View */}
                 {isActive && (
-                  <div className="relative flex h-full flex-col justify-between p-8 xl:p-10">
+                  <div
+                    key={pillar.index}
+                    style={{
+                      animation: "stradmont-rise 320ms cubic-bezier(0.22, 1, 0.36, 1) both",
+                    }}
+                    className="relative flex h-full flex-col justify-between p-8 xl:p-10"
+                  >
                     {/* Subtle editorial numeral watermark */}
                     <span
                       aria-hidden="true"
@@ -624,7 +630,7 @@ export function WhatWeDoShowcase() {
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   aria-expanded={isActive}
-                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-secondary/35 cursor-pointer"
+                  className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors duration-200 hover:bg-secondary/35 cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="text-xs font-semibold text-primary tabular-nums shrink-0">
@@ -634,63 +640,78 @@ export function WhatWeDoShowcase() {
                       {pillar.tag}
                     </span>
                   </div>
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs transition-colors ${
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive
-                        ? "bg-foreground text-background border-foreground"
-                        : "border-border text-muted-foreground"
+                        ? "rotate-180 border-primary/40 bg-primary/10 text-primary"
+                        : "border-border bg-background text-muted-foreground"
                     }`}
                   >
-                    {isActive ? "−" : "+"}
-                  </span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 16 16"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                    >
+                      <path d="M3 6l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </div>
                 </button>
 
-                {isActive && (
-                  <div className="border-t border-border/60 bg-secondary/15 px-5 py-5 space-y-5">
-                    <div>
-                      <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
-                        {pillar.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                        {pillar.description}
-                      </p>
-                    </div>
-
-                    <div className="grid gap-4 rounded-xl border border-border bg-background p-4 sm:grid-cols-[1.15fr_0.85fr] sm:items-center">
-                      <div className="flex justify-center">
-                        <PillarSchematic index={pillar.index} />
-                      </div>
-                      <div className="border-t border-border pt-3.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
-                        <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                          What you get
-                        </div>
-                        <p className="mt-1 text-xs leading-relaxed font-medium text-foreground/85">
-                          {pillar.outcome}
+                <div
+                  className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    isActive ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+                  }`}
+                >
+                  <div className="overflow-hidden">
+                    <div className="border-t border-border/60 bg-secondary/15 px-5 py-5 space-y-5">
+                      <div>
+                        <h3 className="font-display text-lg sm:text-xl font-bold text-foreground">
+                          {pillar.title}
+                        </h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                          {pillar.description}
                         </p>
                       </div>
-                    </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
-                      <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-foreground">
-                        {pillar.deliverables.map((item, i) => (
-                          <span key={item} className="inline-flex items-center gap-3">
-                            <span>{item}</span>
-                            {i < pillar.deliverables.length - 1 && (
-                              <span className="h-3 w-px bg-border" aria-hidden="true" />
-                            )}
-                          </span>
-                        ))}
+                      <div className="grid gap-4 rounded-xl border border-border bg-background p-4 sm:grid-cols-[1.15fr_0.85fr] sm:items-center">
+                        <div className="flex justify-center">
+                          <PillarSchematic index={pillar.index} />
+                        </div>
+                        <div className="border-t border-border pt-3.5 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+                          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+                            What you get
+                          </div>
+                          <p className="mt-1 text-xs leading-relaxed font-medium text-foreground/85">
+                            {pillar.outcome}
+                          </p>
+                        </div>
                       </div>
 
-                      <Link
-                        to="/contact"
-                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-foreground transition-colors"
-                      >
-                        Talk to us →
-                      </Link>
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/70 pt-4">
+                        <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-xs font-medium text-foreground">
+                          {pillar.deliverables.map((item, i) => (
+                            <span key={item} className="inline-flex items-center gap-3">
+                              <span>{item}</span>
+                              {i < pillar.deliverables.length - 1 && (
+                                <span className="h-3 w-px bg-border" aria-hidden="true" />
+                              )}
+                            </span>
+                          ))}
+                        </div>
+
+                        <Link
+                          to="/contact"
+                          className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-foreground transition-colors"
+                        >
+                          Talk to us →
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

@@ -234,19 +234,26 @@ export function CapabilityMap() {
 
           {/* Active Capability Detail Panel (Mobile / Tablet) */}
           <div className="mt-4 rounded-xl border border-border bg-secondary/30 p-4 sm:p-5">
-            <div className="text-xs font-bold text-primary">{activeNode.name}</div>
-            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
-              {activeNode.summary}
-            </p>
-            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/70 pt-3 text-xs font-medium text-foreground">
-              {activeNode.deliverables.map((d, i) => (
-                <span key={d} className="inline-flex items-center gap-3">
-                  <span>{d}</span>
-                  {i < activeNode.deliverables.length - 1 && (
-                    <span className="h-3 w-px bg-border" aria-hidden="true" />
-                  )}
-                </span>
-              ))}
+            <div
+              key={activeNode.id}
+              style={{
+                animation: "stradmont-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both",
+              }}
+            >
+              <div className="text-xs font-bold text-primary">{activeNode.name}</div>
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                {activeNode.summary}
+              </p>
+              <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/70 pt-3 text-xs font-medium text-foreground">
+                {activeNode.deliverables.map((d, i) => (
+                  <span key={d} className="inline-flex items-center gap-3">
+                    <span>{d}</span>
+                    {i < activeNode.deliverables.length - 1 && (
+                      <span className="h-3 w-px bg-border" aria-hidden="true" />
+                    )}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -421,7 +428,13 @@ export function CapabilityMap() {
 
           {/* Active Capability Detail Panel (Desktop) */}
           <div className="relative z-10 mt-2 rounded-2xl border border-border bg-secondary/35 p-6">
-            <div className="flex flex-row items-center justify-between gap-4">
+            <div
+              key={activeNode.id}
+              style={{
+                animation: "stradmont-rise 260ms cubic-bezier(0.22, 1, 0.36, 1) both",
+              }}
+              className="flex flex-row items-center justify-between gap-4"
+            >
               <div className="max-w-2xl">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-primary">
