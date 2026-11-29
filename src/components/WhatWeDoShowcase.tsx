@@ -59,21 +59,25 @@ const PROCESS_STEPS = [
     step: "01",
     title: "Understand the problem",
     description: "Review your current tools, workflows, and security gaps.",
+    output: "Audit & scope brief",
   },
   {
     step: "02",
     title: "Plan the architecture",
     description: "Design a clear system structure with strong security from day one.",
+    output: "System & security blueprint",
   },
   {
     step: "03",
     title: "Build and test",
     description: "Develop the software, test thoroughly, and verify every integration.",
+    output: "Verified production build",
   },
   {
     step: "04",
     title: "Launch and support",
     description: "Deploy smoothly and keep the system monitored, updated, and secure.",
+    output: "Live monitoring & care",
   },
 ];
 
@@ -416,6 +420,7 @@ function PillarSchematic({ index }: { index: string }) {
 
 export function WhatWeDoShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [activeStep, setActiveStep] = useState(0);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (e.key === "ArrowRight" || e.key === "ArrowDown") {
@@ -449,8 +454,8 @@ export function WhatWeDoShowcase() {
           </div>
         </div>
 
-        {/* Subtle interactive index bar */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-5 text-xs text-muted-foreground">
+        {/* Quiet architectural index rail */}
+        <div className="mt-10 flex items-center justify-between gap-4 border-t border-border pt-5 text-xs text-muted-foreground">
           <div className="flex items-center gap-3 font-medium">
             <span className="font-semibold text-foreground tabular-nums">
               {PILLARS[activeIndex].index} / 0{PILLARS.length}
@@ -458,9 +463,25 @@ export function WhatWeDoShowcase() {
             <span className="h-3 w-px bg-border" />
             <span>{PILLARS[activeIndex].tag}</span>
           </div>
-          <span className="hidden sm:inline text-xs text-muted-foreground">
-            Click any panel or use arrow keys to switch
-          </span>
+
+          <div
+            className="hidden sm:flex items-center gap-1.5"
+            aria-label="Discipline progress"
+          >
+            {PILLARS.map((pillar, idx) => (
+              <button
+                key={pillar.index}
+                type="button"
+                aria-label={`Show ${pillar.tag}`}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-1 rounded-full transition-all duration-300 cursor-pointer ${
+                  activeIndex === idx
+                    ? "w-8 bg-primary"
+                    : "w-3 bg-border hover:bg-foreground/35"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
 
@@ -481,7 +502,7 @@ export function WhatWeDoShowcase() {
                 tabIndex={isActive ? 0 : -1}
                 aria-selected={isActive}
                 onClick={() => setActiveIndex(idx)}
-                className={`relative flex flex-col justify-between overflow-hidden border-r border-border last:border-r-0 transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`group relative flex flex-col justify-between overflow-hidden border-r border-border last:border-r-0 transition-[flex-grow,background-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   isActive
                     ? "flex-[4.5] bg-background cursor-default"
                     : "flex-[0.68] bg-secondary/35 hover:bg-secondary/70 cursor-pointer"
@@ -489,19 +510,26 @@ export function WhatWeDoShowcase() {
               >
                 {/* Collapsed Vertical Strip View */}
                 {!isActive && (
-                  <div className="flex h-full min-h-[430px] flex-col items-center justify-between py-7 px-3 select-none">
-                    <span className="text-xs font-semibold tracking-wider text-primary tabular-nums">
+                  <div className="relative flex h-full min-h-[430px] flex-col items-center justify-between py-7 px-3 select-none">
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-primary transition-transform duration-300 group-hover:scale-x-100"
+                    />
+                    <span className="text-xs font-semibold tracking-wider text-primary tabular-nums transition-transform duration-200 group-hover:-translate-y-0.5">
                       {pillar.index}
                     </span>
 
                     <span
-                      className="font-display text-sm font-semibold tracking-tight text-foreground/80 whitespace-nowrap"
+                      className="font-display text-sm font-semibold tracking-tight text-foreground/75 transition-colors duration-200 group-hover:text-foreground whitespace-nowrap"
                       style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
                     >
                       {pillar.tag}
                     </span>
 
-                    <span className="h-4 w-px bg-foreground/25" aria-hidden="true" />
+                    <span
+                      className="h-4 w-px bg-foreground/20 transition-all duration-200 group-hover:h-6 group-hover:bg-primary"
+                      aria-hidden="true"
+                    />
                   </div>
                 )}
 
@@ -670,9 +698,12 @@ export function WhatWeDoShowcase() {
 
         {/* Connected Delivery Progression Rail */}
         <div className="mt-12 border-t border-border pt-10">
-          <div className="mb-6">
+          <div className="mb-6 flex items-center justify-between gap-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
               How engagements run
+            </span>
+            <span className="hidden sm:inline text-xs font-medium text-primary">
+              {PROCESS_STEPS[activeStep].output}
             </span>
           </div>
 
@@ -686,26 +717,54 @@ export function WhatWeDoShowcase() {
             <div
               aria-hidden="true"
               className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 hidden h-px bg-border md:block"
-            />
-
-            {PROCESS_STEPS.map((step) => (
+            >
               <div
-                key={step.step}
-                className="relative flex items-start gap-4 sm:block"
-              >
-                <div className="relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-border bg-background text-[11px] font-semibold text-primary tabular-nums">
-                  {step.step}
-                </div>
-                <div className="sm:mt-4">
-                  <div className="font-display text-base font-bold text-foreground">
-                    {step.title}
+                className="h-full bg-primary transition-all duration-300 ease-out"
+                style={{
+                  width: `${(activeStep / (PROCESS_STEPS.length - 1)) * 100}%`,
+                }}
+              />
+            </div>
+
+            {PROCESS_STEPS.map((step, idx) => {
+              const isReached = idx <= activeStep;
+              const isCurrent = idx === activeStep;
+              return (
+                <div
+                  key={step.step}
+                  onMouseEnter={() => setActiveStep(idx)}
+                  onClick={() => setActiveStep(idx)}
+                  className="group relative flex items-start gap-4 sm:block cursor-pointer"
+                >
+                  <div
+                    className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[11px] font-semibold tabular-nums transition-colors duration-200 ${
+                      isCurrent
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : isReached
+                          ? "border-primary/50 bg-background text-primary"
+                          : "border-border bg-background text-muted-foreground group-hover:border-foreground/40 group-hover:text-foreground"
+                    }`}
+                  >
+                    {step.step}
                   </div>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
-                    {step.description}
-                  </p>
+                  <div className="sm:mt-4">
+                    <div
+                      className={`font-display text-base font-bold transition-colors ${
+                        isCurrent ? "text-foreground" : "text-foreground/85 group-hover:text-foreground"
+                      }`}
+                    >
+                      {step.title}
+                    </div>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {step.description}
+                    </p>
+                    <div className="mt-2 text-[11px] font-medium text-primary/80 sm:hidden">
+                      {step.output}
+                    </div>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>
