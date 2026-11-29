@@ -1,9 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
-import { fetchCareerBySlug, CareerRecord } from "@/lib/api";
+import { fetchCareerBySlug, submitCareerApplication, CareerRecord } from "@/lib/api";
 import { SITE_CONFIG } from "@/lib/site-config";
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CheckCircle2, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/careers/$slug")({
   loader: async ({ params }) => {
@@ -140,19 +141,66 @@ function CareerNotFound() {
 function CareerDetailPage() {
   const { career } = Route.useLoaderData() as { career: CareerRecord };
 
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [portfolioUrl, setPortfolioUrl] = useState("");
+  const [linkedinUrl, setLinkedinUrl] = useState("");
+  const [resumeUrl, setResumeUrl] = useState("");
+  const [coverLetter, setCoverLetter] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
   const applyEmail = career.applyEmail || `careers@${SITE_CONFIG.domain}`;
   const applySubject = encodeURIComponent(
     `Application: ${career.title} (${career.slug})`,
   );
-  const applyBody = encodeURIComponent(
-    `Hello Stradmont Team,\n\nI would like to apply for the ${career.title} role (${career.department}).\n\nLinks & background:\n- GitHub / Portfolio / LinkedIn: \n- Relevant work: \n\nBest regards,\n[Your Name]`,
-  );
-  const mailtoUrl = `mailto:${applyEmail}?subject=${applySubject}&body=${applyBody}`;
-  const applyHref = career.applyUrl || mailtoUrl;
+  const mailtoUrl = `mailto:${applyEmail}?subject=${applySubject}`;
 
   const metaItems = [career.department, career.location, career.type, career.experience].filter(
     Boolean,
   );
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+
+    if (fullName.trim().length < 2) {
+      setErrorMsg("Please enter your full name.");
+      return;
+    }
+    if (!email.trim() || !email.includes("@")) {
+      setErrorMsg("Please enter a valid email address.");
+      return;
+    }
+    if (coverLetter.trim().length < 20) {
+      setErrorMsg("Please write a short note about your background (at least 20 characters).");
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      await submitCareerApplication(career.slug, {
+        fullName: fullName.trim(),
+        email: email.trim(),
+        phone: phone.trim() || undefined,
+        portfolioUrl: portfolioUrl.trim() || undefined,
+        linkedinUrl: linkedinUrl.trim() || undefined,
+        resumeUrl: resumeUrl.trim() || undefined,
+        coverLetter: coverLetter.trim(),
+      });
+      setSubmitted(true);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Something went wrong while submitting your application. Please try again.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -189,7 +237,7 @@ function CareerDetailPage() {
               </div>
 
               <a
-                href={applyHref}
+                href={career.applyUrl || "#apply-form"}
                 target={career.applyUrl ? "_blank" : undefined}
                 rel={career.applyUrl ? "noopener noreferrer" : undefined}
                 className="w-full sm:w-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold text-primary-foreground shadow-lift transition-transform duration-200 hover:-translate-y-0.5"
@@ -209,31 +257,202 @@ function CareerDetailPage() {
             dangerouslySetInnerHTML={{ __html: career.descriptionHtml }}
           />
 
-          {/* Bottom Apply Strip */}
-          <div className="mt-14 flex flex-col gap-5 rounded-3xl border border-border bg-secondary/40 px-5 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-7">
-            <div>
-              <p className="font-semibold text-foreground">Ready to apply?</p>
-              <p className="mt-1 text-sm text-muted-foreground">
-                Send your resume, GitHub, or portfolio to{" "}
-                <a
-                  href={mailtoUrl}
-                  className="font-medium text-primary hover:underline break-all sm:break-normal"
-                >
-                  {applyEmail}
-                </a>
-                .
+          {/* Application Form */}
+          <div
+            id="apply-form"
+            className="mt-14 scroll-mt-28 rounded-2xl border border-border bg-secondary/25 p-6 sm:p-8"
+          >
+            <div className="mb-6">
+              <h2 className="font-display text-xl font-bold text-foreground sm:text-2xl">
+                Apply for {career.title}
+              </h2>
+              <p className="mt-1.5 text-sm text-muted-foreground">
+                Submit your details below and our team will review your application directly.
               </p>
             </div>
-            <a
-              href={applyHref}
-              target={career.applyUrl ? "_blank" : undefined}
-              rel={career.applyUrl ? "noopener noreferrer" : undefined}
-              className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lift transition-all duration-300 ease-out hover:-translate-y-0.5 active:scale-[0.98]"
-              style={{ background: "var(--gradient-electric)" }}
-            >
-              <span>Apply now</span>
-              <ArrowUpRight className="h-4 w-4" />
-            </a>
+
+            {submitted ? (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-center">
+                <CheckCircle2 className="mx-auto h-9 w-9 text-emerald-600" />
+                <h3 className="mt-3 font-display text-lg font-bold text-foreground">
+                  Application received
+                </h3>
+                <p className="mt-1.5 text-sm text-muted-foreground">
+                  Thank you, {fullName}. We have received your application for{" "}
+                  <span className="font-semibold text-foreground">{career.title}</span> and sent a
+                  confirmation to <span className="font-medium text-foreground">{email}</span>.
+                </p>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} className="space-y-4">
+                {errorMsg && (
+                  <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700">
+                    {errorMsg}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="apply-name"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      Full name <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="apply-name"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="Alex Morgan"
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="apply-email"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      Email address <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      id="apply-email"
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="alex@example.com"
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="apply-phone"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      Phone (optional)
+                    </label>
+                    <input
+                      id="apply-phone"
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+1 (555) 000-0000"
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="apply-resume"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      Resume / CV link (Google Drive, PDF, etc.)
+                    </label>
+                    <input
+                      id="apply-resume"
+                      type="url"
+                      value={resumeUrl}
+                      onChange={(e) => setResumeUrl(e.target.value)}
+                      placeholder="https://drive.google.com/..."
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="apply-portfolio"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      GitHub / Portfolio URL
+                    </label>
+                    <input
+                      id="apply-portfolio"
+                      type="url"
+                      value={portfolioUrl}
+                      onChange={(e) => setPortfolioUrl(e.target.value)}
+                      placeholder="https://github.com/..."
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="apply-linkedin"
+                      className="mb-1.5 block text-xs font-semibold text-foreground"
+                    >
+                      LinkedIn profile
+                    </label>
+                    <input
+                      id="apply-linkedin"
+                      type="url"
+                      value={linkedinUrl}
+                      onChange={(e) => setLinkedinUrl(e.target.value)}
+                      placeholder="https://linkedin.com/in/..."
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="apply-note"
+                    className="mb-1.5 block text-xs font-semibold text-foreground"
+                  >
+                    Tell us about your work and why this role fits{" "}
+                    <span className="text-red-500">*</span>
+                  </label>
+                  <textarea
+                    id="apply-note"
+                    rows={4}
+                    required
+                    value={coverLetter}
+                    onChange={(e) => setCoverLetter(e.target.value)}
+                    placeholder="Share relevant projects, systems you have built or secured, and what interests you about Stradmont..."
+                    className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-primary focus:outline-none resize-y"
+                  />
+                </div>
+
+                <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center sm:justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    Prefer email? Write to{" "}
+                    <a
+                      href={mailtoUrl}
+                      className="font-medium text-primary hover:underline break-all sm:break-normal"
+                    >
+                      {applyEmail}
+                    </a>
+                    .
+                  </p>
+
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lift transition-all duration-200 hover:-translate-y-0.5 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
+                    style={{ background: "var(--gradient-electric)" }}
+                  >
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <span>Submitting...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>Submit application</span>
+                        <ArrowUpRight className="h-4 w-4" />
+                      </>
+                    )}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </section>
       </main>

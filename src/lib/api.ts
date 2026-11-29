@@ -290,3 +290,51 @@ export async function fetchCareerBySlug(slug: string): Promise<CareerRecord> {
   return json.data;
 }
 
+export interface CareerApplicationPayload {
+  fullName: string;
+  email: string;
+  phone?: string;
+  portfolioUrl?: string;
+  linkedinUrl?: string;
+  resumeUrl?: string;
+  coverLetter: string;
+}
+
+export async function submitCareerApplication(
+  slug: string,
+  payload: CareerApplicationPayload,
+): Promise<{ message: string }> {
+  if (!ENV.API_BASE_URL) {
+    throw new ApiClientError("Backend API URL not configured", 500);
+  }
+
+  const response = await fetch(
+    `${ENV.API_BASE_URL}/public/careers/${encodeURIComponent(slug)}/apply`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify(payload),
+    },
+  );
+
+  const json = (await response.json().catch(() => null)) as
+    | { message?: string; errors?: { message?: string }[] }
+    | null;
+
+  if (!response.ok) {
+    const errMsg =
+      json?.errors?.[0]?.message ||
+      json?.message ||
+      `Unable to submit application (${response.status})`;
+    throw new ApiClientError(errMsg, response.status);
+  }
+
+  return {
+    message: json?.message || "Your application has been submitted successfully.",
+  };
+}
+
+
