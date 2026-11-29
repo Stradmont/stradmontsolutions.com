@@ -209,37 +209,73 @@ export function CapabilityMap() {
           </p>
         </div>
 
-        {/* Main Radar Canvas */}
-        <div className="relative mt-10 min-h-[620px] w-full select-none overflow-hidden rounded-3xl border border-border bg-white shadow-soft p-4 sm:p-8 md:min-h-[700px]">
+        {/* Mobile & Tablet: Clean 2-Column Core Capability Selector (No overlapping orbit/axis clutter) */}
+        <div className="mt-8 rounded-2xl border border-border bg-white p-4 shadow-soft sm:p-6 lg:hidden">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {coreCapabilities.map((item) => {
+              const isSelected = activeId === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveId(item.id)}
+                  className={`flex items-center gap-3 rounded-xl border px-3.5 py-3 text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+                    isSelected
+                      ? "border-primary bg-primary/[0.07] text-primary font-semibold"
+                      : "border-border bg-background text-foreground hover:border-foreground/30 hover:bg-secondary/35"
+                  }`}
+                >
+                  <span className="shrink-0">{renderSymbol(item.symbol, item.symbolColor)}</span>
+                  <span className="leading-snug">{item.name}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Active Capability Detail Panel (Mobile / Tablet) */}
+          <div className="mt-4 rounded-xl border border-border bg-secondary/30 p-4 sm:p-5">
+            <div className="text-xs font-bold text-primary">{activeNode.name}</div>
+            <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+              {activeNode.summary}
+            </p>
+            <div className="mt-3.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-border/70 pt-3 text-xs font-medium text-foreground">
+              {activeNode.deliverables.map((d, i) => (
+                <span key={d} className="inline-flex items-center gap-3">
+                  <span>{d}</span>
+                  {i < activeNode.deliverables.length - 1 && (
+                    <span className="h-3 w-px bg-border" aria-hidden="true" />
+                  )}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop: Main Radar Canvas */}
+        <div className="relative mt-10 hidden min-h-[700px] w-full select-none overflow-hidden rounded-3xl border border-border bg-white shadow-soft p-8 lg:block">
           {/* Subtle Concentric Orbital Background Rings */}
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div className="h-[820px] w-[820px] rounded-full border border-primary/10" />
-            <div className="absolute h-[540px] w-[540px] rounded-full border border-primary/20 bg-secondary/30 md:h-[600px] md:w-[600px]" />
-            <div className="absolute h-[320px] w-[320px] rounded-full border border-primary/20 border-dashed" />
-            <div
-              className="absolute h-[480px] w-[480px] rounded-full blur-3xl"
-              style={{
-                background: "radial-gradient(circle, rgba(124, 58, 237, 0.08) 0%, transparent 70%)",
-              }}
-            />
+            <div className="h-[820px] w-[820px] rounded-full border border-border/70" />
+            <div className="absolute h-[580px] w-[580px] rounded-full border border-primary/15 bg-secondary/20" />
+            <div className="absolute h-[330px] w-[330px] rounded-full border border-primary/20 border-dashed" />
           </div>
 
           {/* Horizontal Strategy-to-Growth Axis Line */}
-          <div className="pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 flex items-center justify-between px-2 sm:px-6">
-            <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase sm:text-xs">
+          <div className="pointer-events-none absolute inset-x-4 top-1/2 -translate-y-1/2 flex items-center justify-between px-6">
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Strategy
             </span>
-            <div className="mx-3 h-px flex-1 border-t border-dashed border-border sm:mx-8" />
-            <span className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase sm:text-xs">
+            <div className="mx-8 h-px flex-1 border-t border-dashed border-border" />
+            <span className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
               Growth
             </span>
           </div>
 
           {/* Content Grid with Satellites & Central Core */}
           <div className="relative z-10 flex min-h-[580px] flex-col items-center justify-center py-6">
-            <div className="grid w-full grid-cols-1 items-center gap-6 lg:grid-cols-[1fr_auto_1fr]">
+            <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-6">
               {/* Left Column: Strategy Satellites (Desktop) */}
-              <div className="hidden flex-col items-end gap-5 lg:flex pr-4">
+              <div className="flex flex-col items-end gap-5 pr-4">
                 {strategySatellites.map((sat) => {
                   const isSelected = activeId === sat.id;
                   return (
@@ -248,7 +284,7 @@ export function CapabilityMap() {
                       type="button"
                       onMouseEnter={() => setActiveId(sat.id)}
                       onClick={() => setActiveId(sat.id)}
-                      className={`group inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium transition-all duration-300 ${
+                      className={`group inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium transition-all duration-300 cursor-pointer ${
                         isSelected
                           ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs scale-[1.03]"
                           : "border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -261,15 +297,15 @@ export function CapabilityMap() {
               </div>
 
               {/* Center Column: Core Capabilities Inner Orbit Cluster */}
-              <div className="relative flex flex-col items-center justify-center p-2 sm:p-6">
-                <div className="flex flex-col items-center gap-3.5 sm:gap-4">
+              <div className="relative flex flex-col items-center justify-center p-6">
+                <div className="flex flex-col items-center gap-4">
                   {/* Top center pill */}
                   {coreCapabilities[0] && (
                     <button
                       type="button"
                       onMouseEnter={() => setActiveId(coreCapabilities[0]!.id)}
                       onClick={() => setActiveId(coreCapabilities[0]!.id)}
-                      className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-medium transition-all duration-300 ${
+                      className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer ${
                         activeId === coreCapabilities[0]!.id
                           ? "border-primary bg-primary/10 text-primary shadow-soft scale-[1.03]"
                           : "border-border bg-white text-foreground hover:border-primary/50 hover:bg-secondary/40 shadow-xs"
@@ -288,7 +324,7 @@ export function CapabilityMap() {
                         type="button"
                         onMouseEnter={() => setActiveId(item.id)}
                         onClick={() => setActiveId(item.id)}
-                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-medium transition-all duration-300 ${
+                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer ${
                           activeId === item.id
                             ? "border-primary bg-primary/10 text-primary shadow-soft scale-[1.03]"
                             : "border-border bg-white text-foreground hover:border-primary/50 hover:bg-secondary/40 shadow-xs"
@@ -308,7 +344,7 @@ export function CapabilityMap() {
                         type="button"
                         onMouseEnter={() => setActiveId(item.id)}
                         onClick={() => setActiveId(item.id)}
-                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-medium transition-all duration-300 ${
+                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer ${
                           activeId === item.id
                             ? "border-primary bg-primary/10 text-primary shadow-soft scale-[1.03]"
                             : "border-border bg-white text-foreground hover:border-primary/50 hover:bg-secondary/40 shadow-xs"
@@ -328,7 +364,7 @@ export function CapabilityMap() {
                         type="button"
                         onMouseEnter={() => setActiveId(item.id)}
                         onClick={() => setActiveId(item.id)}
-                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-medium transition-all duration-300 ${
+                        className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer ${
                           activeId === item.id
                             ? "border-primary bg-primary/10 text-primary shadow-soft scale-[1.03]"
                             : "border-border bg-white text-foreground hover:border-primary/50 hover:bg-secondary/40 shadow-xs"
@@ -346,7 +382,7 @@ export function CapabilityMap() {
                       type="button"
                       onMouseEnter={() => setActiveId(coreCapabilities[7]!.id)}
                       onClick={() => setActiveId(coreCapabilities[7]!.id)}
-                      className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-xs sm:text-sm font-medium transition-all duration-300 ${
+                      className={`group inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-medium transition-all duration-300 cursor-pointer ${
                         activeId === coreCapabilities[7]!.id
                           ? "border-primary bg-primary/10 text-primary shadow-soft scale-[1.03]"
                           : "border-border bg-white text-foreground hover:border-primary/50 hover:bg-secondary/40 shadow-xs"
@@ -360,7 +396,7 @@ export function CapabilityMap() {
               </div>
 
               {/* Right Column: Growth Satellites (Desktop) */}
-              <div className="hidden flex-col items-start gap-5 lg:flex pl-4">
+              <div className="flex flex-col items-start gap-5 pl-4">
                 {growthSatellites.map((sat) => {
                   const isSelected = activeId === sat.id;
                   return (
@@ -369,7 +405,7 @@ export function CapabilityMap() {
                       type="button"
                       onMouseEnter={() => setActiveId(sat.id)}
                       onClick={() => setActiveId(sat.id)}
-                      className={`group inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium transition-all duration-300 ${
+                      className={`group inline-flex items-center rounded-full border px-4 py-2 text-xs font-medium transition-all duration-300 cursor-pointer ${
                         isSelected
                           ? "border-primary bg-primary/10 text-primary font-semibold shadow-xs scale-[1.03]"
                           : "border-border bg-white text-muted-foreground hover:border-primary/40 hover:text-foreground"
@@ -381,46 +417,28 @@ export function CapabilityMap() {
                 })}
               </div>
             </div>
-
-            {/* Mobile / Tablet Satellites Horizontal Cluster */}
-            <div className="mt-8 flex flex-wrap justify-center gap-2 lg:hidden">
-              {[...strategySatellites, ...growthSatellites].map((sat) => (
-                <button
-                  key={sat.id}
-                  type="button"
-                  onClick={() => setActiveId(sat.id)}
-                  className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    activeId === sat.id
-                      ? "border-primary bg-primary/15 text-primary font-semibold"
-                      : "border-border bg-white text-muted-foreground hover:text-foreground"
-                  }`}
-                >
-                  {sat.name}
-                </button>
-              ))}
-            </div>
           </div>
 
-          {/* Active Capability Detail Panel */}
-          <div className="relative z-10 mt-2 rounded-2xl border border-border bg-secondary/35 p-5 sm:p-6">
-            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+          {/* Active Capability Detail Panel (Desktop) */}
+          <div className="relative z-10 mt-2 rounded-2xl border border-border bg-secondary/35 p-6">
+            <div className="flex flex-row items-center justify-between gap-4">
               <div className="max-w-2xl">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold text-primary">
                     {activeNode.name}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted-foreground">
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                   {activeNode.summary}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2 shrink-0">
-                {activeNode.deliverables.map((d) => (
-                  <span
-                    key={d}
-                    className="inline-flex rounded-full border border-border bg-background px-3 py-1 text-xs font-medium text-foreground"
-                  >
-                    {d}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 shrink-0 text-xs font-medium text-foreground">
+                {activeNode.deliverables.map((d, i) => (
+                  <span key={d} className="inline-flex items-center gap-3">
+                    <span>{d}</span>
+                    {i < activeNode.deliverables.length - 1 && (
+                      <span className="h-3 w-px bg-border" aria-hidden="true" />
+                    )}
                   </span>
                 ))}
               </div>
