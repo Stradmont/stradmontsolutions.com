@@ -135,11 +135,10 @@ export async function submitContactEnquiry(
 
 /**
  * Fetches published Stradmont Letters from the backend API (`GET /api/v1/public/letters`).
- * Falls back to local editorial content when the backend API is not configured or unavailable.
  */
 export async function fetchLetters(): Promise<Letter[]> {
   if (!ENV.API_BASE_URL) {
-    return letters;
+    return [];
   }
 
   try {
@@ -148,27 +147,26 @@ export async function fetchLetters(): Promise<Letter[]> {
     });
 
     if (!response.ok) {
-      return letters;
+      return [];
     }
 
     const json = (await response.json()) as ApiResponse<Letter[]>;
-    if (!Array.isArray(json.data) || json.data.length === 0) {
-      return letters;
+    if (!Array.isArray(json.data)) {
+      return [];
     }
 
     return json.data;
   } catch {
-    return letters;
+    return [];
   }
 }
 
 /**
  * Fetches a single Stradmont Letter by slug from the backend API (`GET /api/v1/public/letters/:slug`).
- * Falls back to local editorial content if the backend API is unavailable, or returns undefined if not found.
  */
 export async function fetchLetterBySlug(slug: string): Promise<Letter | undefined> {
   if (!ENV.API_BASE_URL) {
-    return getLetterBySlug(slug);
+    return undefined;
   }
 
   try {
@@ -179,18 +177,14 @@ export async function fetchLetterBySlug(slug: string): Promise<Letter | undefine
       },
     );
 
-    if (response.status === 404) {
-      return getLetterBySlug(slug);
-    }
-
     if (!response.ok) {
-      return getLetterBySlug(slug);
+      return undefined;
     }
 
     const json = (await response.json()) as ApiResponse<Letter>;
-    return json.data ?? getLetterBySlug(slug);
+    return json.data ?? undefined;
   } catch {
-    return getLetterBySlug(slug);
+    return undefined;
   }
 }
 

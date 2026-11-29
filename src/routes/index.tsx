@@ -479,23 +479,37 @@ function Index() {
                 <span className="eyebrow">Stradmont Letters</span>
                 <h2 className="mt-4 section-heading">Notes and studies.</h2>
               </div>
-              <Link
-                to="/letters"
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
-              >
-                Read all letters
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
+              {letters.length > 0 && (
+                <Link
+                  to="/letters"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-secondary"
                 >
-                  <path d="M3 8h10M9 4l4 4-4 4" />
-                </svg>
-              </Link>
+                  Read all letters
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                  >
+                    <path d="M3 8h10M9 4l4 4-4 4" />
+                  </svg>
+                </Link>
+              )}
             </div>
+
+            {letters.length === 0 && (
+              <div className="rounded-2xl border border-dashed border-border bg-secondary/20 px-6 py-12 text-center sm:py-16">
+                <p className="font-display text-base font-semibold text-foreground">
+                  No notes or studies published yet.
+                </p>
+                <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
+                  Engineering write-ups, architecture notes, and research from our team will appear
+                  here soon.
+                </p>
+              </div>
+            )}
 
             {/* Card grid — mirrors Circle1 Letters layout */}
             {featuredLetter && secondLetter && (

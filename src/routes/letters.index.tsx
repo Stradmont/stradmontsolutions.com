@@ -104,6 +104,17 @@ function LettersIndexPage() {
 
         {/* Letters Grid */}
         <section className="mx-auto max-w-6xl px-5 py-14 sm:px-6 sm:py-20">
+          {letters.length === 0 ? (
+            <div className="mx-auto max-w-xl rounded-2xl border border-dashed border-border bg-secondary/20 px-6 py-14 text-center">
+              <p className="font-display text-lg font-bold text-foreground">
+                No letters published yet.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                We are preparing upcoming notes and studies on software engineering, cloud systems,
+                and security. Check back soon.
+              </p>
+            </div>
+          ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {letters.map((letter) => (
               <Link
@@ -153,6 +164,7 @@ function LettersIndexPage() {
               </Link>
             ))}
           </div>
+          )}
         </section>
       </main>
 
